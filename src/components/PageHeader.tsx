@@ -35,8 +35,10 @@ export function PageHeader({
     >
       {/* Back button - mobile only */}
       <button
+        type="button"
         onClick={() => router.back()}
-        className={`p-2 -ml-2 ${textClass} ${hoverClass} lg:hidden`}
+        aria-label="Go back"
+        className={`p-2 -ml-2 ${textClass} ${hoverClass} lg:hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current`}
       >
         <ChevronLeft className="w-6 h-6" strokeWidth={1.5} />
       </button>

@@ -1,19 +1,34 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { readGuest, writeGuest } from "@/lib/guest";
 
 export default function WelcomePage() {
   const router = useRouter();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.push("/home");
-    }, 3500);
-    return () => clearTimeout(timer);
+    if (readGuest()) {
+      router.replace("/home");
+      return;
+    }
+    setHydrated(true);
   }, [router]);
+
+  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    writeGuest({ firstName: firstName.trim(), lastName: lastName.trim() });
+    router.push("/home");
+  };
 
   return (
     <motion.div
@@ -31,9 +46,11 @@ export default function WelcomePage() {
         className="absolute inset-0 z-0"
       >
         <Image
-          src="https://images.unsplash.com/photo-1521194263619-39ecc5b55c61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwc29mdCUyMHNoYWRvdyUyMHdhcm0lMjBuZXV0cmFsJTIwc3RvbmV8ZW58MXx8fHwxNzc1MDAyODQwfDA&ixlib=rb-4.1.0&q=80&w=1080"
-          alt="Warm neutral background"
+          src="/assets/lobby.png"
+          alt=""
+          aria-hidden
           fill
+          sizes="100vw"
           className="object-cover mix-blend-multiply brightness-95"
           priority
         />
@@ -44,40 +61,83 @@ export default function WelcomePage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 2, ease: "easeOut", delay: 0.3 }}
-        className="w-full flex flex-col items-center relative z-10 px-12"
+        transition={{ duration: 1.4, ease: "easeOut", delay: 0.2 }}
+        className="w-full flex flex-col items-center relative z-10 px-12 mt-4"
       >
         <Image
           src="/assets/logo.png"
           alt="ANEUK Logo"
           width={220}
           height={120}
-          className="w-full max-w-[220px] lg:max-w-[300px] h-auto mix-blend-multiply opacity-95"
+          className="w-full max-w-[200px] lg:max-w-[260px] h-auto mix-blend-multiply opacity-95"
           draggable={false}
           priority
         />
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.5, delay: 1 }}
-          className="hidden lg:block font-sans text-[11px] tracking-[0.3em] uppercase text-[#685A4E]/80 font-medium mt-6"
+          transition={{ duration: 1.2, delay: 0.8 }}
+          className="font-sans text-[10px] lg:text-[11px] tracking-[0.3em] uppercase text-[#685A4E]/80 font-medium mt-5"
         >
           Hotel &amp; Spa — Seochon, Seoul
         </motion.p>
       </motion.div>
 
-      {/* Loading indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.5, delay: 1.5 }}
-        className="absolute bottom-16 lg:bottom-20 flex flex-col items-center gap-3 z-10"
+      {/* Login form */}
+      <motion.form
+        onSubmit={handleSubmit}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: hydrated ? 1 : 0, y: hydrated ? 0 : 12 }}
+        transition={{ duration: 0.9, delay: 0.6, ease: "easeOut" }}
+        className="relative z-10 w-full max-w-sm px-8 mt-12 lg:mt-16 flex flex-col gap-4"
       >
-        <div className="w-[1px] h-8 bg-[#C2B6A6]/60 animate-pulse" />
-        <p className="font-sans text-[8px] tracking-[0.3em] uppercase text-[#685A4E]/80 font-medium">
-          Loading
+        <p className="font-sans text-[10px] tracking-[0.28em] uppercase text-[#685A4E]/80 text-center mb-2">
+          Welcome — please introduce yourself
         </p>
-      </motion.div>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#685A4E]">
+            First name
+          </span>
+          <input
+            type="text"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            autoComplete="given-name"
+            autoCapitalize="words"
+            required
+            className="bg-transparent border-b border-[#685A4E]/40 focus-visible:border-[#1E3528] outline-none font-serif text-xl text-[#2C2622] py-2 transition-colors placeholder:text-[#685A4E]/40"
+            placeholder="Your first name"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#685A4E]">
+            Last name
+          </span>
+          <input
+            type="text"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            autoComplete="family-name"
+            autoCapitalize="words"
+            required
+            className="bg-transparent border-b border-[#685A4E]/40 focus-visible:border-[#1E3528] outline-none font-serif text-xl text-[#2C2622] py-2 transition-colors placeholder:text-[#685A4E]/40"
+            placeholder="Your last name"
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={!canSubmit}
+          className="mt-6 self-center flex items-center gap-3 text-[#1E3528] border-b border-[#1E3528] pb-1 hover:text-[#2C2622] hover:border-[#2C2622] disabled:text-[#685A4E]/50 disabled:border-[#685A4E]/30 disabled:cursor-not-allowed transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3528]"
+        >
+          <span className="font-sans text-[11px] uppercase tracking-[0.28em] font-semibold">
+            Enter
+          </span>
+          <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+      </motion.form>
     </motion.div>
   );
 }

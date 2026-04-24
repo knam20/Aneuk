@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Home,
@@ -10,8 +10,10 @@ import {
   Key,
   Map,
   CloudSun,
+  LogOut,
 } from "lucide-react";
 import clsx from "clsx";
+import { useGuest, initialsOf, fullNameOf, clearGuest } from "@/lib/guest";
 
 const items = [
   { href: "/home", icon: Home, label: "Home" },
@@ -23,6 +25,15 @@ const items = [
 
 export function SideNav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { guest } = useGuest();
+  const displayName = fullNameOf(guest) || "Guest";
+  const initials = initialsOf(guest);
+
+  const handleSignOut = () => {
+    clearGuest();
+    router.replace("/");
+  };
 
   return (
     <aside className="hidden lg:flex flex-col w-64 xl:w-72 h-screen sticky top-0 bg-[#1E3528] text-[#F4F2EC]">
@@ -86,22 +97,32 @@ export function SideNav() {
       </div>
 
       {/* Guest info */}
-      <div className="px-6 py-5 border-t border-white/10">
-        <div className="flex items-center gap-3">
-          <Image
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
-            alt="Profile"
-            width={36}
-            height={36}
-            className="w-9 h-9 rounded-full object-cover"
-          />
-          <div>
-            <p className="font-sans text-sm text-[#F4F2EC]">Clara Shin</p>
-            <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6]">
-              Suite Guest
-            </p>
-          </div>
+      <div className="px-6 py-5 border-t border-white/10 flex items-center gap-3">
+        <div
+          className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"
+          aria-hidden
+        >
+          <span className="font-sans text-xs tracking-wider font-semibold text-[#F4F2EC]">
+            {initials || "·"}
+          </span>
         </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-sans text-sm text-[#F4F2EC] truncate">
+            {displayName}
+          </p>
+          <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6]">
+            Suite Guest
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          aria-label="Sign out"
+          title="Sign out"
+          className="p-2 -mr-1.5 text-[#C2B6A6] hover:text-[#F4F2EC] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2B6A6] transition-colors"
+        >
+          <LogOut className="w-4 h-4" strokeWidth={1.5} />
+        </button>
       </div>
     </aside>
   );

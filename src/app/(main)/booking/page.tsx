@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Filter, Users, Calendar, ChevronDown, Check } from "lucide-react";
 import Image from "next/image";
@@ -42,6 +42,44 @@ export default function BookingPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showGuestPicker, setShowGuestPicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const pickerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!showDatePicker && !showGuestPicker) return;
+    const onDocPointer = (e: PointerEvent) => {
+      if (!pickerRef.current) return;
+      if (!pickerRef.current.contains(e.target as Node)) {
+        setShowDatePicker(false);
+        setShowGuestPicker(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowDatePicker(false);
+        setShowGuestPicker(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDocPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDocPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showDatePicker, showGuestPicker]);
+
+  useEffect(() => {
+    if (!showConfirm) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowConfirm(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showConfirm]);
 
   const handleSelectRoom = (id: number) => {
     setSelectedRoom(id);
@@ -58,7 +96,11 @@ export default function BookingPage() {
           desktopTitle="Reserve a Room"
           bordered
           rightAction={
-            <button className="p-2 -mr-2 text-[#685A4E] hover:text-[#2C2622]">
+            <button
+              type="button"
+              aria-label="Filter rooms"
+              className="p-2 -mr-2 text-[#685A4E] hover:text-[#2C2622] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3528]"
+            >
               <Filter className="w-5 h-5" strokeWidth={1.5} />
             </button>
           }
@@ -66,15 +108,21 @@ export default function BookingPage() {
 
         <main className="flex-1 px-5 lg:px-10 xl:px-16 pt-6 flex flex-col gap-8 max-w-6xl">
           {/* Date and Guest Selector */}
-          <section className="bg-white rounded-[1.5rem] shadow-sm p-5 lg:p-6 border border-[#E5DCD1]/50 flex divide-x divide-[#E5DCD1] lg:max-w-lg">
+          <section
+            ref={pickerRef}
+            className="bg-white rounded-[1.5rem] shadow-sm p-5 lg:p-6 border border-[#E5DCD1]/50 flex divide-x divide-[#E5DCD1] lg:max-w-lg"
+          >
             {/* Date picker */}
             <div className="flex-1 pr-4 flex flex-col gap-1 relative">
               <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={showDatePicker}
                 onClick={() => {
                   setShowDatePicker(!showDatePicker);
                   setShowGuestPicker(false);
                 }}
-                className="text-left"
+                className="text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3528]"
               >
                 <div className="flex items-center gap-2 text-[#C2B6A6]">
                   <Calendar className="w-4 h-4" strokeWidth={2} />
@@ -93,6 +141,7 @@ export default function BookingPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
+                    role="listbox"
                     className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-lg border border-[#E5DCD1] py-2 z-30 w-48"
                   >
                     {dateOptions.map((opt, i) => (
@@ -118,11 +167,14 @@ export default function BookingPage() {
             {/* Guest picker */}
             <div className="pl-4 flex flex-col gap-1 relative">
               <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={showGuestPicker}
                 onClick={() => {
                   setShowGuestPicker(!showGuestPicker);
                   setShowDatePicker(false);
                 }}
-                className="text-left"
+                className="text-left rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3528]"
               >
                 <div className="flex items-center gap-2 text-[#C2B6A6]">
                   <Users className="w-4 h-4" strokeWidth={2} />
@@ -141,7 +193,8 @@ export default function BookingPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-lg border border-[#E5DCD1] py-2 z-30 w-40"
+                    role="listbox"
+                    className="absolute top-full right-0 mt-2 bg-white rounded-xl shadow-lg border border-[#E5DCD1] py-2 z-30 w-40"
                   >
                     {guestOptions.map((g) => (
                       <button

@@ -19,7 +19,7 @@ export default function DigitalKeyPage() {
     await controls.start({
       boxShadow: [
         "0px 0px 0px rgba(30,53,40,0)",
-        "0px 0px 40px rgba(30,53,40,0.4)",
+        "0px 20px 60px rgba(30,53,40,0.25)",
         "0px 0px 0px rgba(30,53,40,0)",
       ],
       transition: { duration: 1.5, repeat: 1 },
@@ -35,34 +35,48 @@ export default function DigitalKeyPage() {
 
   return (
     <PageTransition>
-      <div className="min-h-full bg-[#1E3528] flex flex-col text-[#F4F2EC] relative overflow-hidden">
+      <div className="min-h-full bg-[#F4F2EC] flex flex-col text-[#2C2622] relative pb-24 lg:pb-10">
         <PageHeader
           title="Digital Key"
-          variant="dark"
+          bordered
           rightAction={
-            <button className="p-2 -mr-2 text-[#C2B6A6] hover:text-[#F4F2EC]">
+            <button
+              type="button"
+              aria-label="Digital key information"
+              className="p-2 -mr-2 text-[#685A4E] hover:text-[#1E3528] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3528]"
+            >
               <Info className="w-5 h-5" strokeWidth={1.5} />
             </button>
           }
         />
 
-        {/* Desktop: side-by-side key card + info */}
-        <main className="flex-1 flex flex-col lg:flex-row items-center justify-center px-8 lg:px-16 z-20 relative gap-12 lg:gap-20">
+        {/* Tablet+: side-by-side key card + info */}
+        <main className="flex-1 flex flex-col md:flex-row items-center justify-center px-8 md:px-12 lg:px-16 relative gap-10 md:gap-16 lg:gap-20 py-10">
           {/* Key card */}
-          <motion.div
+          <motion.button
+            type="button"
             animate={controls}
             onClick={handleUnlock}
-            className="relative w-full max-w-[280px] lg:max-w-[320px] aspect-[1/1.5] rounded-[2.5rem] bg-[#F4F2EC] text-[#2C2622] shadow-2xl flex flex-col p-8 items-center cursor-pointer overflow-hidden transform-gpu"
+            aria-label={
+              unlocked
+                ? "Room unlocked"
+                : isUnlocking
+                  ? "Connecting to room"
+                  : "Tap to unlock your room"
+            }
+            aria-live="polite"
+            aria-busy={isUnlocking}
+            className="relative w-full max-w-[280px] md:max-w-[300px] lg:max-w-[320px] aspect-[1/1.5] rounded-[2.5rem] bg-white text-[#2C2622] shadow-xl shadow-[#1E3528]/10 flex flex-col p-8 items-center cursor-pointer overflow-hidden transform-gpu text-left shrink-0 border border-[#E5DCD1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3528]"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            <div className="absolute inset-0 bg-noise opacity-[0.03] pointer-events-none" />
-
             <div className="w-full flex justify-between items-start mb-auto">
               <span className="font-sans text-[9px] uppercase tracking-widest font-semibold text-[#685A4E]">
                 Room
               </span>
-              <span className="font-serif text-3xl leading-none">1234</span>
+              <span className="font-serif text-3xl leading-none text-[#1E3528]">
+                1234
+              </span>
             </div>
 
             <div className="flex flex-col items-center justify-center flex-1 w-full gap-4">
@@ -92,59 +106,62 @@ export default function DigitalKeyPage() {
                 ANEUK Hotel &amp; Spa
               </p>
             </div>
-          </motion.div>
+          </motion.button>
 
           {/* Info panel */}
-          <div className="flex flex-col items-center lg:items-start gap-4 lg:max-w-xs">
-            <div className="flex flex-col items-center lg:items-start gap-2">
+          <div className="flex flex-col items-center md:items-start gap-6 md:max-w-sm">
+            {/* Mobile-only caption */}
+            <div className="flex flex-col items-center gap-2 md:hidden">
               <Hexagon
-                className="w-6 h-6 text-[#C2B6A6] opacity-50"
+                className="w-6 h-6 text-[#C2B6A6]"
                 strokeWidth={1}
               />
-              <p className="font-sans text-[10px] text-[#C2B6A6] tracking-widest uppercase">
+              <p className="font-sans text-[10px] text-[#685A4E] tracking-widest uppercase">
                 Hold near reader
               </p>
             </div>
 
-            {/* Extra info visible on desktop */}
-            <div className="hidden lg:flex flex-col gap-6 mt-8">
+            {/* Tablet+ detail panel */}
+            <div className="hidden md:flex flex-col gap-6">
               <div>
-                <h3 className="font-serif text-xl text-[#F4F2EC] mb-2">
+                <h3 className="font-serif text-2xl text-[#1E3528] mb-3">
                   Your Digital Key
                 </h3>
-                <p className="font-sans text-sm text-[#C2B6A6] leading-relaxed">
+                <p className="font-sans text-sm text-[#685A4E] leading-relaxed">
                   Tap the card to simulate NFC unlock. Hold your device near the
                   door reader for contactless room access.
                 </p>
               </div>
-              <div className="h-[1px] w-full bg-white/10" />
-              <div className="flex gap-8">
+              <div className="h-[1px] w-full bg-[#E5DCD1]" />
+              <div className="grid grid-cols-3 gap-6">
                 <div>
-                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1">
+                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1.5">
                     Room
                   </p>
-                  <p className="font-serif text-2xl text-[#F4F2EC]">1234</p>
+                  <p className="font-serif text-2xl text-[#1E3528] leading-none">
+                    1234
+                  </p>
                 </div>
                 <div>
-                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1">
+                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1.5">
                     Floor
                   </p>
-                  <p className="font-serif text-2xl text-[#F4F2EC]">12th</p>
+                  <p className="font-serif text-2xl text-[#1E3528] leading-none">
+                    12th
+                  </p>
                 </div>
                 <div>
-                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1">
+                  <p className="font-sans text-[10px] tracking-widest uppercase text-[#C2B6A6] mb-1.5">
                     Check-out
                   </p>
-                  <p className="font-serif text-2xl text-[#F4F2EC]">Apr 18</p>
+                  <p className="font-serif text-2xl text-[#1E3528] leading-none">
+                    Apr 18
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </main>
-
-        {/* Background gradients */}
-        <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-black/20 to-transparent pointer-events-none z-10" />
-        <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-black/40 to-transparent pointer-events-none z-10" />
       </div>
     </PageTransition>
   );

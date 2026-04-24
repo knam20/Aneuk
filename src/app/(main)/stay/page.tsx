@@ -14,7 +14,7 @@ import { PageTransition } from "@/components/PageTransition";
 export default function StayPage() {
   return (
     <PageTransition>
-      <div className="min-h-full bg-[#F4F2EC] flex flex-col text-[#2C2622] pb-24 lg:pb-10 relative overflow-y-auto">
+      <div className="min-h-full bg-[#F4F2EC] flex flex-col text-[#2C2622] pb-24 lg:pb-10 relative">
         <PageHeader title="Your Stay" bordered />
 
         <main className="flex-1 px-5 lg:px-10 xl:px-16 pt-4 lg:pt-6 flex flex-col gap-8 max-w-6xl">
@@ -53,24 +53,30 @@ export default function StayPage() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="relative rounded-[2rem] overflow-hidden group shadow-sm bg-white mb-8 lg:mb-0 lg:flex-1"
+              className="relative rounded-[2rem] group shadow-sm bg-white mb-8 lg:mb-0 lg:flex-1"
             >
-              <Image
-                src="/assets/room-deluxe.png"
-                alt="Room details"
-                width={800}
-                height={320}
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                className="w-full h-48 lg:h-64 object-cover object-center brightness-95"
-              />
-              <div className="p-6 pb-7 bg-white relative">
-                <div className="absolute top-0 right-6 -translate-y-1/2 bg-[#1E3528] text-[#F4F2EC] w-12 h-12 flex items-center justify-center rounded-full shadow-lg border-4 border-white z-10">
-                  <span className="font-serif text-lg leading-none mt-0.5">
-                    14
-                  </span>
-                </div>
+              <div className="rounded-t-[2rem] overflow-hidden">
+                <Image
+                  src="/assets/room-deluxe.png"
+                  alt="Your Deluxe Corner room"
+                  width={800}
+                  height={320}
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="w-full h-48 lg:h-64 object-cover object-center brightness-95"
+                />
+              </div>
 
-                <div className="flex items-center gap-4 mb-5">
+              <div
+                aria-label="Check-in date April 14"
+                className="absolute top-48 lg:top-64 right-6 -translate-y-1/2 bg-[#1E3528] text-[#F4F2EC] w-12 h-12 flex items-center justify-center rounded-full shadow-lg border-4 border-white z-10"
+              >
+                <span className="font-serif text-lg leading-none mt-0.5">
+                  14
+                </span>
+              </div>
+
+              <div className="p-6 pb-7">
+                <div className="flex items-center gap-4 mb-5 pr-16">
                   <span className="font-serif text-[1.75rem] text-[#1E3528]">
                     1234
                   </span>
@@ -85,7 +91,7 @@ export default function StayPage() {
                   firm pillows, and a complimentary local tea blend as requested.
                 </p>
 
-                <button className="flex items-center gap-2 text-[#1E3528] font-sans text-[11px] uppercase tracking-widest font-semibold hover:text-[#685A4E] transition-colors">
+                <button className="flex items-center gap-2 text-[#1E3528] font-sans text-[11px] uppercase tracking-widest font-semibold hover:text-[#685A4E] transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3528]">
                   <span>View Amenities</span>
                   <MoveRight className="w-4 h-4" strokeWidth={1.5} />
                 </button>

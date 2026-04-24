@@ -64,7 +64,11 @@ export default function GuidePage() {
           title="Neighborhood"
           bordered
           rightAction={
-            <button className="p-2 -mr-2 text-[#685A4E] hover:text-[#2C2622]">
+            <button
+              type="button"
+              aria-label="Open map view"
+              className="p-2 -mr-2 text-[#685A4E] hover:text-[#2C2622] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3528]"
+            >
               <MapPin className="w-5 h-5" strokeWidth={1.5} />
             </button>
           }

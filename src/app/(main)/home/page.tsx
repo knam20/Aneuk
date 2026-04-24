@@ -6,6 +6,7 @@ import { CalendarDays, KeyRound, MessageSquare, MapPin } from "lucide-react";
 import Image from "next/image";
 import { Header } from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
+import { useGuest } from "@/lib/guest";
 
 const actions = [
   {
@@ -48,6 +49,8 @@ const actions = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { guest } = useGuest();
+  const firstName = guest?.firstName ?? "";
 
   return (
     <PageTransition>
@@ -65,7 +68,7 @@ export default function HomePage() {
             Good
             <br className="lg:hidden" />
             <span className="hidden lg:inline"> </span>
-            afternoon, Clara.
+            afternoon{firstName ? `, ${firstName}` : ""}.
           </h1>
           <p className="font-sans text-[#685A4E] text-sm tracking-wide uppercase mb-8">
             April 14, 2026
